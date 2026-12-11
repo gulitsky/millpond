@@ -1,0 +1,15 @@
+# Build artifacts
+/target/
+
+# SQLite
+# Databases
+*.sqlite
+*.sqlite3
+*.db
+*.sdb
+*.db3
+*.sl3
+# Auxiliary files
+*-shm
+*-wal
+*-journal

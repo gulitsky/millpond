@@ -1,0 +1,29 @@
+[package]
+name = "millpond"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+description = "An opinionated SQLite setup over sqlx: role-appropriate pools, declarative schema migration, and WAL maintenance"
+keywords = ["sqlite", "migrations", "schema", "wal", "pool"]
+categories = ["database"]
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/gulitsky/millpond"
+
+[dependencies]
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["macros", "rt", "time"] }
+tracing = "0.1.44"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "signal", "sync"] }
+tracing-subscriber = "0.3.23"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"

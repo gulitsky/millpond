@@ -1,0 +1,55 @@
+name: Release
+
+# Publishing is irreversible: a version on crates.io can be yanked but never
+# replaced. Only a tag pushed by hand starts this.
+on:
+  push:
+    tags: ["v*"]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+
+    # Set CARGO_REGISTRY_TOKEN here, and add reviewers to the environment if
+    # a release should need approval.
+    environment: crates-io
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install mold
+        run: sudo apt-get update -qq && sudo apt-get install -y mold
+
+      - run: rustup show active-toolchain
+
+      - name: The tag matches the version in Cargo.toml
+        run: |
+          tagged="${GITHUB_REF_NAME#v}"
+          declared="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
+
+          if [ "$tagged" != "$declared" ]; then
+            echo "tag v$tagged does not match Cargo.toml $declared" >&2
+            exit 1
+          fi
+
+      # The same tests CI runs, against the exact commit being published.
+      - uses: taiki-e/install-action@nextest
+      - run: cargo nextest run --all-targets --locked
+      - run: cargo test --doc --locked
+
+      - name: Publish to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --locked
+
+      - name: Release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag

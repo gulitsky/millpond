@@ -1,0 +1,9 @@
+# Detect text files and normalize line endings
+* text=auto eol=lf
+
+# Use the nearest Markdown heading as the diff hunk header
+*.md diff=markdown
+
+# Collapse generated files in code review
+# and leave them out of language statistics
+Cargo.lock linguist-generated
